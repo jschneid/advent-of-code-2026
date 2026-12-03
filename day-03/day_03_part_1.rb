@@ -1,0 +1,19 @@
+rows = File.readlines('day-03/input.txt').map(&:strip)
+
+max_square_side_size = [rows[0].length, rows.length].min - 1
+
+total_squares = 0
+(1..max_square_side_size).each do |square_side_size|
+  (0..rows.length - square_side_size - 1).each do |y|
+    (0..rows[0].length - square_side_size - 1).each do |x|
+      if rows[y][x] == '#' \
+         && rows[y][x + square_side_size] == '#' \
+         && rows[y + square_side_size][x] == '#' \
+         && rows[y + square_side_size][x + square_side_size] == '#'
+        total_squares += 1
+      end
+    end
+  end
+end
+
+p total_squares
