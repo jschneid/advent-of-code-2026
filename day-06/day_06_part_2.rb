@@ -26,27 +26,34 @@ def wire_up_lights(instruction_manual_lines)
   end
 end
 
-def any_corner_light
-  @lights.values.find { |light| light.connections.count == 2 }
-end
+# def any_corner_light
+#   @lights.values.find { |light| light.connections.count == 2 }
+# end
 
 def shift_to_align_light_1
 
 end
 
-def rotate_grid_clockwise(original_grid)
 
-def assign_top_row_x_y_coordinates
-  corner_light = any_corner_light
+
+def assign_top_row_x_y_coordinates(corner_variant, direction_variant)
+  corner_light = @lights.values.select { |light| light.connections.count == 2 }[corner_variant]
   corner_light.x = 0
   corner_light.y = 0
 
-  previous_light = corner_light
-  x = 1
+  # p "Wiring up corner ID #{corner_light.id} at x=0, y=0 having #{corner_light.connections.count} connections"
+
+  adjacent_top_row_light = corner_light.connections.select { |light| light.connections.count == 3 && light.x.nil? }[direction_variant]
+  adjacent_top_row_light.x = 1
+  adjacent_top_row_light.y = 0
+
+  previous_light = adjacent_top_row_light
+  x = 2
   while true
     adjacent_top_row_light = previous_light.connections.find { |light| light.connections.count == 3 && light.x.nil? }
     break if adjacent_top_row_light.nil?
 
+    # p "Wiring up ID #{adjacent_top_row_light.id} at x=#{x}, y=0 having #{adjacent_top_row_light.connections.count} connections"
     adjacent_top_row_light.x = x
     adjacent_top_row_light.y = 0
     x += 1
@@ -81,8 +88,16 @@ def assign_next_row_coordinates(y)
   true
 end
 
-def assign_x_y_coordinates
-  assign_top_row_x_y_coordinates
+def reset_light_grid_x_y
+  @lights.values.each do |light|
+    light.x = nil
+    light.y = nil
+  end
+end
+
+def assign_x_y_coordinates(corner_variant, direction_variant)
+  reset_light_grid_x_y
+  assign_top_row_x_y_coordinates(corner_variant, direction_variant)
 
   y = 1
   while true
@@ -98,7 +113,17 @@ wire_up_lights(instruction_manual_lines)
 # remove_outer_lights while @lights.count > 1
 # p @lights.keys[0]
 
-assign_x_y_coordinates
+(0..3).each do |corner_variant|
+  (0..1).each do |direction_variant|
+    assign_x_y_coordinates(corner_variant, direction_variant)
+
+    p "1: x=#{@lights['1'].x} y=#{@lights['1'].y}"
+    p "2: x=#{@lights['2'].x} y=#{@lights['2'].y}"
+    p "3: x=#{@lights['3'].x} y=#{@lights['3'].y}"
+
+  end
+end
+
 
 # top_row = @lights.values.select { |light| light.y == 1 }
 # top_row.each do |light|
@@ -107,9 +132,6 @@ assign_x_y_coordinates
 
 #p corner_light.connections.to_a[0].id
 
-p "1: x=#{@lights['1'].x} y=#{@lights['1'].y}"
-p "2: x=#{@lights['2'].x} y=#{@lights['2'].y}"
-p "3: x=#{@lights['3'].x} y=#{@lights['3'].y}"
 
 #As-is:
 # 36,27
@@ -132,10 +154,10 @@ p "3: x=#{@lights['3'].x} y=#{@lights['3'].y}"
 # Oh ug. I had assumed that some corner light would be at 0,0 but that isn't the case.
 # I guess I should start by finding an orientation where x1 - 17 = y1
 
-p "max x:"
-p @lights.values.map(&:x).max
-p "max y:"
-p @lights.values.map(&:y).max
+# p "max x:"
+# p @lights.values.map(&:x).max
+# p "max y:"
+# p @lights.values.map(&:y).max
 
 # Plan
 # - Assign each Light an x and y coordinate
